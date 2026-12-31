@@ -64,3 +64,15 @@ specs that use supported Zod schemas keep working byte-for-byte.
   package carries no effect dependency) and now exposes the offending `responseName`.
   `@rexeus/typeweaver-gen` wraps it at the normalization boundary into a tagged
   `DuplicateResponseNameError`, so the `NormalizationError` union is fully `catchTag`-addressable.
+
+What else changes for plugin authors and programmatic users:
+
+- `TypeweaverPlugin`, `createPluginRegistry`, and `legacyAdapter` are removed, and
+  `createPluginContextBuilder` is no longer exported. The generator's service layer composes them.
+- `Generator` is an Effect service instead of an imperative class. `MainLayer` requires a
+  `FileSystem` from `@effect/platform`.
+- The incomplete `GenerationError` type is removed; use `GenerateFailure`.
+- A failing `finalize` hook logs a warning and no longer fails the run. Move work that must succeed
+  to `generate`.
+- The check that rejects an unsafe output directory also runs with `--no-clean`.
+- The CLI writes warnings and errors to stderr.
