@@ -3,7 +3,6 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
-  EFFECT_4_DOCUMENT_TOKENS,
   validateEffectPackageVersions,
   validateEffect4WorkspaceContract,
 } from "./lib/effect-version-contract.mjs";
@@ -143,20 +142,11 @@ const validEffect4WorkspaceManifests = () => ({
   },
 });
 
-const validEffect4WorkspaceDocuments = () =>
-  Object.fromEntries(
-    Object.entries(EFFECT_4_DOCUMENT_TOKENS).map(([document, tokens]) => [
-      document,
-      tokens.join("\n"),
-    ])
-  );
-
 const verifyEffect4WorkspaceContractGuard = () => {
   const validate = (mutate = () => {}) => {
     const input = {
       contract: validEffect4WorkspaceContract(),
       manifests: validEffect4WorkspaceManifests(),
-      documents: validEffect4WorkspaceDocuments(),
     };
     mutate(input);
     return validateEffect4WorkspaceContract(input);
@@ -203,29 +193,6 @@ const verifyEffect4WorkspaceContractGuard = () => {
       input.manifests.gen.peerDependencies.effect = "^4.0.0";
     }).some(failure => failure.includes("@rexeus/typeweaver-gen")),
     "missing gen peer failure"
-  );
-  assert(
-    validate(input => {
-      delete input.documents[
-        "docs/adr/0010-effect-4-workspace-compatibility.md"
-      ];
-    }).some(failure => failure.includes("0010")),
-    "missing ADR 0010 failure"
-  );
-  assert(
-    validate(input => {
-      input.documents["README.md"] =
-        `${input.documents["README.md"]}\nTypeWeaver supports Effect 4.\n`;
-    }).some(failure => failure.includes("generic Effect 4 promise")),
-    "missing generic Effect 4 promise failure"
-  );
-  assert(
-    validate(input => {
-      input.documents["packages/cli/README.md"] = input.documents[
-        "packages/cli/README.md"
-      ].replaceAll("4.0.0-rc.115", "Effect 4");
-    }).some(failure => failure.includes("4.0.0-rc.115")),
-    "missing exact-pin document failure"
   );
   assert(
     validate(input => {

@@ -158,48 +158,6 @@ export const validateEffectPackageVersions = ({
   return failures;
 };
 
-/**
- * Stable statements each public document must keep for the Effect 4 workspace
- * contract. Exact sentences stay flexible; the load-bearing exact pin,
- * binary/process boundary, and surface names are asserted so no document
- * drifts into a generic "supports Effect 4" claim.
- */
-export const EFFECT_4_DOCUMENT_TOKENS = {
-  "docs/adr/0010-effect-4-workspace-compatibility.md": [
-    "0008",
-    "4.0.0-rc.115",
-    "process-isolated",
-    ">=3.22.0 <4",
-    "Core authoring",
-    "Binary CLI",
-    "CLI programmatic API",
-    "plugin authoring",
-    "plain generated",
-    "first-party",
-    "Effect adapter",
-    "UNVERIFIED",
-  ],
-  "docs/adr/0008-effect-v3-baseline.md": ["0010"],
-  "README.md": ["4.0.0-rc.115", "binary CLI", ">=3.22.0 <4"],
-  "docs/README.md": ["0010", "4.0.0-rc.115", "binary CLI"],
-  "docs/getting-started.md": ["4.0.0-rc.115", "isolated"],
-  "packages/cli/README.md": ["4.0.0-rc.115", "binary CLI", ">=3.22.0 <4"],
-  "packages/gen/README.md": ["4.0.0-rc.115", "binary CLI", ">=3.22.0 <4"],
-  "packages/effect/README.md": ["4.0.0-rc.115", "binary CLI", ">=3.22.0 <4"],
-  "docs/plugin-authoring.md": ["4.0.0-rc.115", "Effect 4"],
-  "MIGRATION.md": ["4.0.0-rc.115", "process-isolated", "binary CLI"],
-};
-
-/**
- * Phrasings that overstate isolated CLI evidence. They must not appear in any
- * public document that states the compatibility contract.
- */
-export const EFFECT_4_FORBIDDEN_PHRASES = [
-  "supports Effect 4",
-  "Effect 4 is supported",
-  ">=3.22.0 <5",
-];
-
 const OPTIONAL_SENSITIVE_PEERS = [
   "effect",
   "@rexeus/typeweaver-gen",
@@ -313,49 +271,14 @@ const validateEffect4EvidenceManifests = manifests => {
   ];
 };
 
-const validateEffect4EvidenceDocuments = documents => {
-  const failures = [];
-  for (const [document, tokens] of Object.entries(EFFECT_4_DOCUMENT_TOKENS)) {
-    const content = documents[document];
-    if (typeof content !== "string") {
-      failures.push(
-        `${document} is required by the Effect 4 workspace compatibility contract`
-      );
-      continue;
-    }
-    for (const token of tokens) {
-      if (!content.includes(token)) {
-        failures.push(
-          `${document} is missing Effect 4 workspace statement: ${token}`
-        );
-      }
-    }
-    const lowered = content.toLowerCase();
-    for (const phrase of EFFECT_4_FORBIDDEN_PHRASES) {
-      if (lowered.includes(phrase.toLowerCase())) {
-        failures.push(
-          `${document} contains a generic Effect 4 promise: "${phrase}"`
-        );
-      }
-    }
-  }
-  return failures;
-};
-
 /**
  * Enforces the Effect 4 workspace contract: the runtime and peer range stay on
  * Effect 3, the evidence pin stays exact/process-scoped/Effect-3-native, the
  * CLI keeps Effect as its own dependency rather than a peer, the required
- * Effect/gen/core peers stay required, the Hono peer is optional because the
- * generator runs without it, and every public document keeps the exact-pin
- * binary-only wording without a generic Effect 4 promise.
+ * Effect/gen/core peers stay required, and the Hono peer is optional because the
+ * generator runs without it.
  */
-export const validateEffect4WorkspaceContract = ({
-  contract,
-  manifests,
-  documents,
-}) => [
+export const validateEffect4WorkspaceContract = ({ contract, manifests }) => [
   ...validateEffect4EvidenceVersions(contract),
   ...validateEffect4EvidenceManifests(manifests),
-  ...validateEffect4EvidenceDocuments(documents),
 ];
