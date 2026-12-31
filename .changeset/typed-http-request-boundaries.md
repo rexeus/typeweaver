@@ -70,5 +70,5 @@ This is a breaking pre-1.0 type change for code that consumes bare requests, cal
 validators directly, disables request validation, specializes a router as `false`/`boolean`, relied
 on raw query/header values being scalar or schema-cased, relied on an open/catchall request object,
 used a transforming record key, used an own `__proto__` record key, or sent empty query arrays. Use
-`IRawHttpRequest` at transport and middleware boundaries, operation-specific generated request types
-after validation, and follow the typed HTTP boundary migration guide.
+`IRawHttpRequest` at transport and middleware boundaries and operation-specific generated request
+types after validation.

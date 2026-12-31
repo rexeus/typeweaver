@@ -199,7 +199,7 @@ export type EffectContextIO = {
 /**
  * Builds the Effect-native context methods for one generator-context
  * instance. The `FileSystem` is captured here (construction time), so
- * plugin lifecycle stages keep `R = never` (ADR 0003). Tracking callbacks
+ * plugin lifecycle stages keep `R = never`. Tracking callbacks
  * route into the same per-call tracker the sync helpers use — mixing both
  * surfaces in one plugin is safe.
  */

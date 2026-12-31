@@ -143,7 +143,7 @@ export type GeneratorContext = PluginContext & {
    * throw caught by `Effect.try`.
    *
    * The `FileSystem` is captured when the context is built, so lifecycle
-   * stages keep `R = never` (ADR 0003). Map failures into
+   * stages keep `R = never`. Map failures into
    * `PluginExecutionError` before returning them from a lifecycle stage:
    *
    * ```ts

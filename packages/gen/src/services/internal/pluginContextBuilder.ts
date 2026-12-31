@@ -78,7 +78,7 @@ type PluginContextBuilderDeps = {
   /**
    * Backs the Effect-native context surface (`writeFileEffect`,
    * `renderTemplateEffect`). Captured at construction time so plugin
-   * lifecycle stages keep `R = never` (ADR 0003) while their writes route
+   * lifecycle stages keep `R = never` while their writes route
    * through the platform `FileSystem` service.
    */
   readonly fileSystem: FileSystem.FileSystem;
@@ -145,7 +145,7 @@ const writeFileViaTempReplaceWith = (
   }
 ): void => {
   // Sync twin of `writeFileViaTempReplaceEffect` for the contractually
-  // sync plugin-author surface (ADR 0003/0004). Same atomic-replace
+  // sync plugin-author surface. Same atomic-replace
   // pattern (mkdtemp + write + chmod preservation + rename).
   // Every plugin write still funnels through
   // `pathSafety.validateGeneratedPath(...)`, so path traversal cannot
@@ -411,7 +411,7 @@ const createGeneratorContext = (
  * `SyncAtomicFileSystem`; production delegates that narrow port to `node:fs`,
  * while tests can inject deterministic rename/cleanup failures. Directory
  * creation and template reads remain direct `node:fs` calls because the
- * plugin-author API is sync end-to-end (ADR 0003/0004). Every write remains
+ * plugin-author API is sync end-to-end. Every write remains
  * gated by `pathSafety.validateGeneratedPath`.
  */
 export function createPluginContextBuilder(

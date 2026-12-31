@@ -64,13 +64,3 @@ specs that use supported Zod schemas keep working byte-for-byte.
   package carries no effect dependency) and now exposes the offending `responseName`.
   `@rexeus/typeweaver-gen` wraps it at the normalization boundary into a tagged
   `DuplicateResponseNameError`, so the `NormalizationError` union is fully `catchTag`-addressable.
-
-Breaking changes are documented in the
-[migration guide](https://github.com/rexeus/typeweaver/blob/main/MIGRATION.md#migrating-from-012x-to-013x).
-Background on the design decisions:
-
-- ADR 0003 — Effect-native plugin API (V2)
-- ADR 0004 — FileSystem service adoption
-- ADR 0005 — Effect.Service patterns
-- ADR 0006 — CLI error and log formatting
-- ADR 0007 — Generator per-call isolation

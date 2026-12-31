@@ -323,7 +323,7 @@ const makeFormatter = (
 /**
  * Effect-native `oxfmt` facade. The missing-tool warning routes through
  * `Effect.logWarning` so it lands in the same logger pipeline as the rest
- * of the run (ADR 0006). Directory walking and file reads/writes use the
+ * of the run. Directory walking and file reads/writes use the
  * platform FileSystem service.
  *
  * A genuinely missing optional `oxfmt` package is a documented no-op.
