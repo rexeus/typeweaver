@@ -24,11 +24,6 @@ const requireFromRepository = createRequire(
   path.join(repositoryDirectory, "package.json")
 );
 const typescriptCli = requireFromRepository.resolve("typescript/lib/tsc.js");
-const pluginAuthoringGuide = path.join(
-  repositoryDirectory,
-  "docs",
-  "plugin-authoring.md"
-);
 const serviceFixtureOutputsDirectory = path.join(
   packageDirectory,
   "test",
@@ -73,7 +68,7 @@ const writeTinySpec = (workspace: string): string => {
   return specPath;
 };
 
-describe("documented scoped-service plugin", () => {
+describe("scoped-service plugin example", () => {
   const workspaces: string[] = [];
 
   afterEach(() => {
@@ -83,17 +78,8 @@ describe("documented scoped-service plugin", () => {
     workspaces.length = 0;
   });
 
-  test("keeps the guide aligned with the synchronous factory contract", () => {
-    const guide = fs.readFileSync(pluginAuthoringGuide, "utf8");
-
-    expect(guide).not.toContain("Effect.Effect<Plugin");
-    expect(guide).toContain("scoped-service-plugin.mjs");
-    expect(guide).toContain("exit-independent resources");
-    expect(guide).toContain("defineScopedPlugin");
-  });
-
   test(
-    "typechecks the exact service-plugin example linked from the guide",
+    "typechecks the service-plugin example",
     async () => {
       await expect(
         execFileAsync(

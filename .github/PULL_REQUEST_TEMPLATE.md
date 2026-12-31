@@ -11,13 +11,9 @@
 
 -
 
-## ADRs / Design Notes
-
-<!-- Link any ADRs or design docs that motivate the change. Optional. -->
-
 ## Migration Notes
 
-<!-- Link to MIGRATION.md (or the relevant section) when this PR is a breaking change. -->
+<!-- For a breaking change: what users have to do. The changeset says the same. -->
 
 ## Test Plan
 

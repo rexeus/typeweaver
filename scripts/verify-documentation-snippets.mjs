@@ -33,10 +33,7 @@ const runPnpm = args => {
     );
   }
 };
-const snippetFiles = [
-  "root-generated-client.ts",
-  "getting-started-generated-client.ts",
-];
+const snippetFiles = ["root-generated-client.ts"];
 // The fixture links the CLI workspace modules, which do not carry the root
 // `@types/node` needed by the root compiler options.
 const typeRoots = [
@@ -56,7 +53,7 @@ withDocumentationSnippetFixture({
       "--",
       "generate",
       "--input",
-      path.join(sourceRoot, "getting-started.ts"),
+      path.join(sourceRoot, "root-quickstart.ts"),
       "--output",
       generatedRoot,
       "--plugins",

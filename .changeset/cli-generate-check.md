@@ -35,4 +35,4 @@ proven coordination state that `--check` excludes and a later clean generation r
 malformed (including symlinked metadata), or ownership-uncertain lock blocks generate/check before
 any clean and requires manual removal after confirming no older process runs. Fence-shaped
 files/directories and other lookalikes are ordinary drift and clean-removable. Mixed CLI versions
-must not run generation concurrently. See `MIGRATION.md`.
+must not run generation concurrently.

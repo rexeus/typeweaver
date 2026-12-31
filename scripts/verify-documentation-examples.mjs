@@ -9,12 +9,10 @@ const workspaceRoot = path.resolve(
 );
 const requiredGroupIds = [
   "root-quickstart",
-  "getting-started",
   "core-response-derivation",
   "metadata-security-contract",
   "generation-cli-config",
   "minimal-plugin",
-  "scoped-service-plugin",
   "plugin-test-kit",
   "plugin-scaffold",
   "init-workflow",
@@ -31,7 +29,6 @@ const requiredGroupIds = [
   "zod-to-json-schema",
   "types-surface",
   "aws-cdk-routes",
-  "test-utils-surface",
 ];
 const result = verifyDocumentationExamples({
   workspaceRoot,

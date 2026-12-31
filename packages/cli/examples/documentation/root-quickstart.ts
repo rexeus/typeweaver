@@ -7,54 +7,23 @@ import {
 } from "@rexeus/typeweaver-core";
 import { z } from "zod";
 
-export const UserNotFoundErrorDefinition = defineResponse({
-  name: "UserNotFoundError",
-  statusCode: HttpStatusCode.NOT_FOUND,
-  description: "User not found",
-  body: z.object({ message: z.literal("User not found") }),
+const GetTodoSuccess = defineResponse({
+  name: "GetTodoSuccess",
+  statusCode: HttpStatusCode.OK,
+  description: "The todo was found",
+  body: z.object({ id: z.uuid(), title: z.string() }),
 });
 
-export const sharedResponses = [
-  defineResponse({
-    name: "UnauthorizedError",
-    statusCode: HttpStatusCode.UNAUTHORIZED,
-    description: "Authentication required",
-    body: z.object({ message: z.literal("Unauthorized") }),
-  }),
-] as const;
-
-export const GetUserDefinition = defineOperation({
-  operationId: "getUser",
+const GetTodo = defineOperation({
+  operationId: "getTodo",
   method: HttpMethod.GET,
-  path: "/users/:userId",
-  summary: "Get a user by id",
-  request: {
-    param: z.object({ userId: z.uuid() }),
-  },
-  responses: [
-    defineResponse({
-      name: "GetUserSuccess",
-      statusCode: HttpStatusCode.OK,
-      description: "User successfully retrieved",
-      header: z.object({
-        "Content-Type": z.literal("application/json"),
-      }),
-      body: z.object({
-        id: z.uuid(),
-        name: z.string(),
-        email: z.email(),
-      }),
-    }),
-    UserNotFoundErrorDefinition,
-    ...sharedResponses,
-  ],
+  path: "/todos/:todoId",
+  summary: "Get a todo",
+  request: { param: z.object({ todoId: z.uuid() }) },
+  responses: [GetTodoSuccess],
 });
 
 export const spec = defineSpec({
-  metadata: { title: "Users API", version: "1.0.0" },
-  resources: {
-    user: {
-      operations: [GetUserDefinition],
-    },
-  },
+  metadata: { title: "Todo API", version: "1.0.0" },
+  resources: { todo: { operations: [GetTodo] } },
 });

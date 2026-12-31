@@ -56,7 +56,7 @@ export type BuiltGeneratorContext = {
  * services, without any `Effect.runSync` bridging. The Effect-native context
  * surface (`writeFileEffect`, `renderTemplateEffect`) closes over the
  * platform `FileSystem` service captured here, so plugin lifecycle stages
- * keep `R = never` (ADR 0003) while their I/O routes through the service.
+ * keep `R = never` while their I/O routes through the service.
  *
  * The `FileSystem` requirement is the platform-agnostic tag from
  * `@effect/platform` — consumers provide `NodeContext.layer` in production

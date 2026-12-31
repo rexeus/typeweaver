@@ -65,12 +65,14 @@ specs that use supported Zod schemas keep working byte-for-byte.
   `@rexeus/typeweaver-gen` wraps it at the normalization boundary into a tagged
   `DuplicateResponseNameError`, so the `NormalizationError` union is fully `catchTag`-addressable.
 
-Breaking changes are documented in the
-[migration guide](https://github.com/rexeus/typeweaver/blob/main/MIGRATION.md#migrating-from-012x-to-013x).
-Background on the design decisions:
+What else changes for plugin authors and programmatic users:
 
-- ADR 0003 — Effect-native plugin API (V2)
-- ADR 0004 — FileSystem service adoption
-- ADR 0005 — Effect.Service patterns
-- ADR 0006 — CLI error and log formatting
-- ADR 0007 — Generator per-call isolation
+- `TypeweaverPlugin`, `createPluginRegistry`, and `legacyAdapter` are removed, and
+  `createPluginContextBuilder` is no longer exported. The generator's service layer composes them.
+- `Generator` is an Effect service instead of an imperative class. `MainLayer` requires a
+  `FileSystem` from `@effect/platform`.
+- The incomplete `GenerationError` type is removed; use `GenerateFailure`.
+- A failing `finalize` hook logs a warning and no longer fails the run. Move work that must succeed
+  to `generate`.
+- The check that rejects an unsafe output directory also runs with `--no-clean`.
+- The CLI writes warnings and errors to stderr.

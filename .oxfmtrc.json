@@ -40,7 +40,6 @@
   "ignorePatterns": [
     "node_modules",
     "dist",
-    ".agents/",
     ".changeset",
     "pnpm-lock.yaml",
     "coverage",

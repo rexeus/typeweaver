@@ -1,87 +1,59 @@
-# TypeWeaver contributor guidance
+# TypeWeaver
 
-## Repository contract
+TypeWeaver generates typed clients, servers, validators, and OpenAPI documents from one API contract
+in TypeScript and Zod. The packages are public on npm, so other people's builds depend on them.
 
-Read `VISION.md` for the product direction and the repository documentation before changing a public
-contract. Keep implementation, public documentation, generated fixtures, Changesets, and migration
-notes synchronized at each public-contract boundary. A local `plans/` directory may hold working
-notes, but it is gitignored and never part of the published repository.
+## Commands
 
-## Toolchain
+- Build before you test: many tests and `docs:check` run the built CLI. After a build that recreates
+  the CLI, run `pnpm install --frozen-lockfile` again; the binary links are missing until then.
+- One test file: `pnpm --filter @rexeus/typeweaver exec vitest --run __test__/specLoader.test.ts`
+- Regenerate the fixtures: `pnpm --filter test-utils run test-project:gen`
+- The full gate is `pnpm verify:architecture-contracts`. It is slow and includes the tests, the
+  packed consumers, and `docs:check`. CI runs it on every pull request.
 
-- Node.js >=24.0.0. With nvm, run `nvm use 24`.
-- pnpm@10.34.5, as pinned by `packageManager` in `package.json`.
-- Turborepo coordinates workspace tasks.
-- tsdown builds published packages.
-- Oxlint enforces lint and maintainability rules.
-- Oxfmt formats source and documentation.
-- Vitest runs unit, integration, and generation tests.
+## How we build
 
-Do not substitute other build, lint, or formatting tools without an explicit repository-wide
-decision. Install with `pnpm install --frozen-lockfile`.
+- One contract, many plugins: a plugin reads the normalized spec and never interprets the authored
+  one again. What a plugin cannot represent it reports with a stable issue code. It does not widen
+  or guess.
+- The same spec and config give byte-identical output. No timestamps, no order that depends on the
+  filesystem or on concurrency.
+- Generated files are never edited by hand, `packages/test-utils/src/test-project/output` included.
+  Change the generator or template and regenerate. An unexpected diff there is a finding.
+- Files are written through the generator context, which keeps them inside the output directory and
+  publishes them atomically. Concurrent runs share no state.
+- Input from outside starts as `unknown` and is validated at the boundary. Public types do not fall
+  back to `any`.
+- Effect stays optional: core, generated clients, Hono, and the Fetch server work without it. Do not
+  let an Effect import or peer dependency reach their users.
 
-## Package map
+## Effect
 
-| Package                                 | Role                                                                         |
-| --------------------------------------- | ---------------------------------------------------------------------------- |
-| `@rexeus/typeweaver`                    | CLI, configuration loading, spec bundling, and generation orchestration      |
-| `@rexeus/typeweaver-core`               | Public authoring API, HTTP contracts, and shared runtime types               |
-| `@rexeus/typeweaver-gen`                | Normalized model, plugin contract, generation services, and helpers          |
-| `@rexeus/typeweaver-types`              | Generated request/response types and validators                              |
-| `@rexeus/typeweaver-clients`            | Generated Fetch clients and request commands                                 |
-| `@rexeus/typeweaver-server`             | Generated Fetch-native routers, handlers, app, and middleware                |
-| `@rexeus/typeweaver-hono`               | Generated Hono routers and handlers                                          |
-| `@rexeus/typeweaver-aws-cdk`            | Generated AWS CDK API Gateway helpers                                        |
-| `@rexeus/typeweaver-openapi`            | OpenAPI document builder and generator plugin                                |
-| `@rexeus/typeweaver-zod-to-ts`          | Zod-to-TypeScript conversion                                                 |
-| `@rexeus/typeweaver-zod-to-json-schema` | Zod-to-JSON-Schema conversion                                                |
-| `test-utils`                            | Private shared fixtures, factories, test servers, and generated test project |
+The baseline is Effect 3, not 4. The two APIs differ and recalled code often mixes them; look things
+up in the pinned source at `.repos/effect` (`pnpm prepare` fetches it) and do not edit it.
 
-## Working rules
+## Limits
 
-- Change authoring definitions, generators, or templates and regenerate outputs; never hand-edit
-  generated fixtures.
-- Establish a failing test or characterization before changing behavior. Run the narrow package
-  check after each logical change, then the required repository gate.
-- Prefer `unknown` plus explicit validation at external boundaries. Do not introduce `any`, unsafe
-  assertions, ignored type errors, skipped tests, or muted lint rules to pass a gate.
-- Preserve deterministic generation, path safety, transactional publication, and per-call isolation.
-- Public contract changes require runtime and type tests, a Changeset, and migration documentation.
-- Public examples must be executable or mapped to typechecked fixtures.
-- Use English Conventional Commits and keep commits focused at green boundaries.
+- A change to a public contract needs a changeset that says what users have to change. That covers
+  exports, CLI flags and reports, issue codes, and generated output. While we are at 0.x a breaking
+  change is `minor`; never write `major`.
+- The owner decides about publishing, a new runtime dependency, wider peer ranges, and changes to
+  the release workflow, which holds the npm publishing rights.
+- Never loosen the path checks, the output lock, or the clean guard to make a case work. They
+  protect the user's files.
 
-Tests normally live in `__test__/` and use `*.test.ts`; shared factories and the integration spec
-belong in `packages/test-utils`. Run the CLI locally with
-`pnpm --filter @rexeus/typeweaver run cli -- <arguments>`. After a full build, run the frozen
-install again to recreate CLI binary symlinks before generation or bundle tests.
+## Fit the work to the change
 
-## Effect work
+What could break, and who would notice, decides how much you check. For a removal, a text, a style,
+a rename, or a fix in one place: make it, run the checks of the files you touched, read your diff
+once, and let CI run the rest. Run `pnpm verify:architecture-contracts` once on the finished change
+when behaviour changes across packages. Take your time where a mistake is expensive: public
+contracts and generated output, path safety and cleaning of the output directory, request
+validation, and the release workflow. Stop checking when no result would change what you do next.
 
-The active baseline is Effect 3.22.0 with public peer range `>=3.22.0 <4`. Before changing Effect
-code, read `.agents/skills/effect-ts/SKILL.md` and its pinned Effect 3 reference, then run:
+## Text
 
-```sh
-pnpm verify:effect-reference
-```
-
-Do not use Effect 4 APIs or edit `.repos/effect`. Effect must remain optional for core, client,
-Hono, and Fetch-native server consumers.
-
-## Verification
-
-Start narrow. The common repository checks are:
-
-```sh
-pnpm build
-pnpm typecheck
-pnpm docs:check
-pnpm format:check
-pnpm lint
-pnpm test
-```
-
-Before completing a public-contract change, run the common checks above and
-`pnpm verify:architecture-contracts`; that gate covers generated fixtures, the Effect version
-contract, packed consumers, and package-manager contracts. Run
-`pnpm --filter @rexeus/typeweaver run test:bundle:all` for the multi-runtime bundle gate, then run
-dry-run publishing and finish with a clean-worktree check.
+Code says what it does: no comments, no documentation beyond the READMEs and this file. Decisions
+belong in the pull request. The package READMEs are the npm pages. Their marked examples are checked
+by `pnpm docs:check`; keep them short.
